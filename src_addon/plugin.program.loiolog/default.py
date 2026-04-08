@@ -27,6 +27,7 @@ from sanitizer import sanitize_log_line
 from io_utils import get_log_path, get_old_log_path, read_file_lines, tail_file, read_log_lines
 from analyzer import analyze_log_stats, compare_errors
 from network import upload_to_paste_service, serve_log_on_network
+from ui_utils import show_qr_code
 
 _ADDON = xbmcaddon.Addon()
 _ADDON_NAME = _ADDON.getAddonInfo("name")
@@ -288,7 +289,8 @@ def _upload_log():
     try:
         url = upload_to_paste_service(content)
         _copy_to_clipboard(url)
-        xbmcgui.Dialog().ok(_T(32278), _T(32272).format(url))
+        if xbmcgui.Dialog().yesno(_T(32278), _T(32272).format(url) + "\n\nShow QR Code?"):
+            show_qr_code(url, "Scan QR Code to open the log")
     except Exception as exc:
         xbmcgui.Dialog().ok(_T(32222), _T(32273).format(exc))
 
@@ -303,7 +305,8 @@ def _serve_network():
         local_ip, thread, server = serve_log_on_network(content)
         url = f"http://{local_ip}:8989"
         _copy_to_clipboard(url)
-        xbmcgui.Dialog().ok(_T(32310), _T(32311).format(url))
+        if xbmcgui.Dialog().yesno(_T(32310), _T(32311).format(url) + "\n\nShow QR Code?"):
+            show_qr_code(url, "Scan QR Code to open the log on your network")
         server.shutdown()
     except Exception as e:
         xbmcgui.Dialog().ok(_T(32222), str(e))
